@@ -2,7 +2,7 @@
 
 Zero-dependency QR code generator with SVG output. TypeScript-first, works in the browser and Node.js, ships as both ESM and CJS.
 
-> **[Français](#français)** — scroll down for the French version.
+> **[Live demo](https://synapx.fr/sdk/Qrcode/)** · **[Français](#français)**
 
 ---
 
@@ -109,6 +109,8 @@ MIT © [SynapxLab](https://github.com/synapxLab)
 <a name="français"></a>
 
 # @synapxlab/qrcode — Documentation française
+
+> **[Démo live](https://synapx.fr/sdk/Qrcode/)**
 
 Générateur de QR codes sans dépendance, sortie SVG. TypeScript natif, compatible navigateur et Node.js, livré en ESM et CJS.
 
