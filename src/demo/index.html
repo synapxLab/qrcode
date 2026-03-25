@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>@synapxlab/qrcode — Demo</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 14px;
+      background: #f5f5f5;
+      color: #1a1a1a;
+      padding: 40px 20px;
+    }
+
+    h1 { font-size: 18px; font-weight: 600; margin-bottom: 24px; }
+
+    /* ── Trigger button ── */
+    .be-form-modal__btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 16px; border-radius: 6px; border: 1px solid transparent;
+      font-size: 13px; font-weight: 500; cursor: pointer; transition: background .15s;
+    }
+    .be-form-modal__btn--submit { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+    .be-form-modal__btn--submit:hover { background: #333; }
+    .be-form-modal__btn--cancel { background: #fff; color: #1a1a1a; border-color: #d1d5db; }
+    .be-form-modal__btn--cancel:hover { background: #f3f4f6; }
+
+    /* ── Overlay ── */
+    .be-props-modal {
+      position: fixed; inset: 0; display: none;
+      background: rgba(0,0,0,.45); z-index: 9999;
+      align-items: center; justify-content: center;
+    }
+    .be-props-modal.open { display: flex; }
+
+    /* ── Dialog ── */
+    .be-props-modal__dialog {
+      background: #fff; border-radius: 10px;
+      width: 480px; max-width: calc(100vw - 32px);
+      box-shadow: 0 20px 60px rgba(0,0,0,.2);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+
+    /* ── Header ── */
+    .be-props-modal__header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 20px; border-bottom: 1px solid #e5e7eb;
+    }
+    .be-props-modal__title { font-size: 15px; font-weight: 600; }
+    .be-props-modal__close {
+      background: none; border: none; cursor: pointer; color: #6b7280;
+      display: flex; align-items: center; padding: 4px; border-radius: 4px;
+    }
+    .be-props-modal__close:hover { background: #f3f4f6; color: #1a1a1a; }
+
+    /* ── Body ── */
+    .be-props-modal__body { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+
+    .be-field { display: flex; flex-direction: column; gap: 5px; }
+    .be-field__label { font-size: 12px; font-weight: 500; color: #374151; }
+    .be-field__input, .be-field__select {
+      padding: 7px 10px; border: 1px solid #d1d5db; border-radius: 6px;
+      font-size: 13px; color: #1a1a1a; width: 100%;
+      transition: border-color .15s;
+    }
+    .be-field__input:focus, .be-field__select:focus {
+      outline: none; border-color: #6366f1;
+    }
+
+    /* ── Color row ── */
+    .be-form-modal__color-row {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .be-form-modal__color-pick {
+      width: 36px; height: 32px; border: 1px solid #d1d5db; border-radius: 6px;
+      padding: 2px; cursor: pointer; background: none;
+    }
+    .be-form-modal__color-text {
+      flex: 1; padding: 7px 10px; border: 1px solid #d1d5db; border-radius: 6px;
+      font-size: 13px; font-family: monospace;
+    }
+    .be-form-modal__color-text:focus { outline: none; border-color: #6366f1; }
+
+    /* ── Row 2 cols ── */
+    .be-form-modal__row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    }
+
+    /* ── Preview ── */
+    .be-qr-preview {
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; background: #f9fafb; border: 1px solid #e5e7eb;
+      border-radius: 8px; min-height: 120px;
+    }
+    .be-qr-preview svg { display: block; }
+    .be-qr-preview__error { font-size: 12px; color: #ef4444; }
+
+    /* ── Footer ── */
+    .be-form-modal__footer {
+      display: flex; align-items: center; justify-content: flex-end;
+      gap: 8px; padding: 14px 20px; border-top: 1px solid #e5e7eb;
+    }
+  </style>
+</head>
+<body>
+  <h1>@synapxlab/qrcode</h1>
+  <button class="be-form-modal__btn be-form-modal__btn--submit" id="openBtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+      <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+      <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="16" y="16" width="2" height="2"/>
+      <rect x="20" y="14" width="1" height="3"/><rect x="14" y="20" width="3" height="1"/>
+    </svg>
+    Insérer QR Code
+  </button>
+
+  <!-- Modal -->
+  <div class="be-props-modal" id="modal" role="dialog" aria-modal="true">
+    <div class="be-props-modal__dialog">
+
+      <div class="be-props-modal__header">
+        <span class="be-props-modal__title">QR Code</span>
+        <button class="be-props-modal__close" id="closeBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="be-props-modal__body">
+
+        <div class="be-field">
+          <label class="be-field__label">Texte / URL</label>
+          <input id="text" class="be-field__input" type="text" value="https://synapxlab.com" placeholder="https://..." />
+        </div>
+
+        <div class="be-form-modal__row">
+          <div class="be-field">
+            <label class="be-field__label">Taille (px)</label>
+            <input id="size" class="be-field__input" type="number" value="200" min="64" max="1024" step="8" />
+          </div>
+          <div class="be-field">
+            <label class="be-field__label">Marge (modules)</label>
+            <input id="margin" class="be-field__input" type="number" value="4" min="0" max="20" step="1" />
+          </div>
+        </div>
+
+        <div class="be-field">
+          <label class="be-field__label">Correction d'erreur</label>
+          <select id="ec" class="be-field__select">
+            <option value="L">L — 7%</option>
+            <option value="M" selected>M — 15%</option>
+            <option value="Q">Q — 25%</option>
+            <option value="H">H — 30%</option>
+          </select>
+        </div>
+
+        <div class="be-form-modal__row">
+          <div class="be-field">
+            <label class="be-field__label">Couleur</label>
+            <div class="be-form-modal__color-row">
+              <input id="colorPick" class="be-form-modal__color-pick" type="color" value="#000000" />
+              <input id="colorText" class="be-form-modal__color-text" type="text" value="#000000" maxlength="7" />
+            </div>
+          </div>
+          <div class="be-field">
+            <label class="be-field__label">Fond</label>
+            <div class="be-form-modal__color-row">
+              <input id="bgPick" class="be-form-modal__color-pick" type="color" value="#ffffff" />
+              <input id="bgText" class="be-form-modal__color-text" type="text" value="#ffffff" maxlength="7" />
+            </div>
+          </div>
+        </div>
+
+        <div class="be-qr-preview" id="preview"></div>
+
+      </div>
+
+      <div class="be-form-modal__footer">
+        <button class="be-form-modal__btn be-form-modal__btn--cancel" id="cancelBtn" type="button">Annuler</button>
+        <button class="be-form-modal__btn be-form-modal__btn--submit" id="insertBtn" type="button">Insérer</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Result zone -->
+  <div id="result" style="margin-top:32px;"></div>
+
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

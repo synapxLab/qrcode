@@ -1,0 +1,55 @@
+{
+  "name": "@synapxlab/qrcode",
+  "version": "1.0.0",
+  "description": "Zero-dependency QR code generator — SVG output, TypeScript, ESM + CJS",
+  "keywords": [
+    "qrcode",
+    "qr",
+    "qr-code",
+    "svg",
+    "zero-dependency",
+    "typescript",
+    "esm",
+    "cjs"
+  ],
+  "homepage": "https://github.com/synapxLab/qrcode#readme",
+  "bugs": {
+    "url": "https://github.com/synapxLab/qrcode/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/synapxLab/qrcode.git"
+  },
+  "license": "MIT",
+  "author": "SynapxLab",
+  "main": "./dist/qrcode.cjs.js",
+  "module": "./dist/qrcode.es.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/qrcode.es.js",
+      "require": "./dist/qrcode.cjs.js"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:lib": "vite build --config vite.lib.config.ts && tsc -p tsconfig.build.json",
+    "build:types": "tsc -p tsconfig.build.json",
+    "preview": "vite preview",
+    "prepublishOnly": "npm run build:lib"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.2",
+    "vite": "^7.3.1"
+  }
+}
